@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ГорАналитика — Услуги и инциденты</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">⬡</div>
+      <div class="brand-text">
+        <div class="brand-title">ГорАналитика</div>
+        <div class="brand-sub">Услуги · Инциденты</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item" data-view="overview">
+        <span class="nav-ico">◈</span><span>Обзор</span>
+      </button>
+
+      <div class="nav-group-label">Оказание услуг</div>
+      <button class="nav-item" data-view="services-dashboard">
+        <span class="nav-ico">📊</span><span>Дашборд услуг</span>
+      </button>
+      <button class="nav-item" data-view="services-upload">
+        <span class="nav-ico">⬆</span><span>Загрузить Excel</span>
+      </button>
+      <button class="nav-item" data-view="services-add">
+        <span class="nav-ico">＋</span><span>Добавить запись</span>
+      </button>
+      <button class="nav-item" data-view="services-all">
+        <span class="nav-ico">≡</span><span>Все заявки</span>
+      </button>
+
+      <div class="nav-group-label">Инциденты</div>
+      <button class="nav-item" data-view="incidents-dashboard">
+        <span class="nav-ico">🛠</span><span>Дашборд инцидентов</span>
+      </button>
+      <button class="nav-item" data-view="incidents-upload">
+        <span class="nav-ico">⬆</span><span>Загрузить Excel</span>
+      </button>
+      <button class="nav-item" data-view="incidents-add">
+        <span class="nav-ico">＋</span><span>Добавить запись</span>
+      </button>
+      <button class="nav-item" data-view="incidents-all">
+        <span class="nav-ico">≡</span><span>Все инциденты</span>
+      </button>
+
+      <div class="nav-spacer"></div>
+      <button class="nav-item" data-view="settings">
+        <span class="nav-ico">⚙</span><span>Настройки</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-status" id="connStatus">
+      <span class="dot" id="connDot"></span>
+      <span id="connLabel">Локальный режим</span>
+    </div>
+  </aside>
+
+  <!-- ===================== MAIN ===================== -->
+  <main class="main">
+
+    <header class="topbar">
+      <button class="burger" id="burger">☰</button>
+      <h1 id="viewTitle">Обзор</h1>
+      <button class="btn ghost" id="refreshBtn" title="Обновить данные">⟳</button>
+    </header>
+
+    <div class="content">
+
+      <!-- ============ OVERVIEW ============ -->
+      <section class="view active" data-view="overview">
+        <p class="view-sub">Сводная аналитика по оказанию муниципальных услуг и инцидентам технической поддержки</p>
+
+        <div class="kpi-row">
+          <div class="kpi-card">
+            <div class="kpi-ico services">📋</div>
+            <div><div class="kpi-value" id="ovServiceRequests">—</div><div class="kpi-label">Заявлений на услуги</div></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-ico services">🗂</div>
+            <div><div class="kpi-value" id="ovServiceTypes">—</div><div class="kpi-label">Видов услуг</div></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-ico incidents">🛠</div>
+            <div><div class="kpi-value" id="ovIncidents">—</div><div class="kpi-label">Инцидентов зафиксировано</div></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-ico incidents">👤</div>
+            <div><div class="kpi-value" id="ovExecutors">—</div><div class="kpi-label">Исполнителей задействовано</div></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>Топ услуг по числу заявлений</h3></div>
+            <canvas id="ovServicesChart" height="220"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Инциденты по подразделениям</h3></div>
+            <canvas id="ovIncidentsChart" height="220"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SERVICES DASHBOARD ============ -->
+      <section class="view" data-view="services-dashboard">
+        <p class="view-sub">Сводная аналитика по оказанию муниципальных услуг</p>
+
+        <div class="kpi-row">
+          <div class="kpi-card"><div class="kpi-ico services">📋</div><div><div class="kpi-value" id="svTotalCount">—</div><div class="kpi-label">Всего заявлений</div></div></div>
+          <div class="kpi-card"><div class="kpi-ico services">🗂</div><div><div class="kpi-value" id="svTotalTypes">—</div><div class="kpi-label">Видов услуг</div></div></div>
+          <div class="kpi-card"><div class="kpi-ico services">📅</div><div><div class="kpi-value" id="svTotalPeriods">—</div><div class="kpi-label">Периодов (месяцев)</div></div></div>
+          <div class="kpi-card"><div class="kpi-ico services">🧾</div><div><div class="kpi-value" id="svTotalRows">—</div><div class="kpi-label">Всего записей</div></div></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>Динамика заявлений по периодам</h3></div>
+            <canvas id="svDynamicsChart" height="220"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Топ-10 услуг по количеству заявлений</h3></div>
+            <canvas id="svTopChart" height="220"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Последние добавленные записи</h3>
+            <button class="btn small" data-goto="services-all">Все записи →</button>
+          </div>
+          <div class="table-wrap">
+            <table id="svRecentTable">
+              <thead><tr><th>Период</th><th>Дата</th><th>Наименование услуги</th><th>Заявлений</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SERVICES UPLOAD ============ -->
+      <section class="view" data-view="services-upload">
+        <p class="view-sub">Импорт из .xlsx — каждый лист книги считается отдельным периодом (например, месяцем)</p>
+
+        <div class="card">
+          <div class="dropzone" id="svDropzone">
+            <div class="dz-ico">📂</div>
+            <div>Перетащите файл сюда или выберите файл</div>
+            <div class="dz-hint">Поддерживается .xlsx, .xls</div>
+            <input type="file" id="svFileInput" accept=".xlsx,.xls" hidden>
+          </div>
+          <div class="expected-cols">
+            <strong>Ожидаемые столбцы:</strong> Дата · Наименование услуги · Количество заявлений
+          </div>
+
+          <div id="svPreviewWrap" class="hidden">
+            <h3 class="preview-title">Предпросмотр</h3>
+            <div class="table-wrap tall">
+              <table id="svPreviewTable">
+                <thead><tr><th>#</th><th>Период</th><th>Дата</th><th>Наименование услуги</th><th>Заявлений</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="actions-row">
+              <button class="btn ghost" id="svCancelUpload">Отмена</button>
+              <button class="btn primary" id="svSaveUpload">💾 Сохранить записи</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SERVICES ADD ============ -->
+      <section class="view" data-view="services-add">
+        <p class="view-sub">Ручной ввод записи об оказании услуги</p>
+        <div class="card form-card">
+          <div class="form-row">
+            <label>Дата заявления *</label>
+            <input type="date" id="svfDate">
+          </div>
+          <div class="form-row">
+            <label>Период / месяц</label>
+            <input type="text" id="svfPeriod" placeholder="например, Июль">
+          </div>
+          <div class="form-row">
+            <label>Наименование услуги *</label>
+            <input type="text" id="svfName" list="svServiceNames" placeholder="Наименование муниципальной услуги">
+            <datalist id="svServiceNames"></datalist>
+          </div>
+          <div class="form-row">
+            <label>Количество заявлений *</label>
+            <input type="number" id="svfCount" min="0" step="1" value="1">
+          </div>
+          <div class="actions-row">
+            <button class="btn ghost" id="svfClear">Очистить</button>
+            <button class="btn primary" id="svfSave">💾 Сохранить данные</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SERVICES ALL ============ -->
+      <section class="view" data-view="services-all">
+        <p class="view-sub">Поиск, сортировка и фильтрация всех заявок</p>
+        <div class="card">
+          <div class="toolbar">
+            <input type="search" id="svSearch" placeholder="Поиск по наименованию услуги...">
+            <input type="date" id="svFromDate" title="От">
+            <input type="date" id="svToDate" title="До">
+            <button class="btn ghost" id="svResetFilters">Сбросить</button>
+            <button class="btn ghost" id="svExport">📥 Выгрузить в Excel</button>
+          </div>
+          <div class="table-wrap tall">
+            <table id="svAllTable">
+              <thead>
+                <tr>
+                  <th data-sort="period">Период ⇅</th>
+                  <th data-sort="date">Дата ⇅</th>
+                  <th data-sort="name">Наименование ⇅</th>
+                  <th data-sort="count">Заявлений ⇅</th>
+                  <th>Действия</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ INCIDENTS DASHBOARD ============ -->
+      <section class="view" data-view="incidents-dashboard">
+        <p class="view-sub">Сводная аналитика по инцидентам технической поддержки</p>
+
+        <div class="kpi-row">
+          <div class="kpi-card"><div class="kpi-ico incidents">🛠</div><div><div class="kpi-value" id="inTotal">—</div><div class="kpi-label">Всего инцидентов</div></div></div>
+          <div class="kpi-card"><div class="kpi-ico incidents">🏢</div><div><div class="kpi-value" id="inDepts">—</div><div class="kpi-label">Подразделений</div></div></div>
+          <div class="kpi-card"><div class="kpi-ico incidents">🚪</div><div><div class="kpi-value" id="inRooms">—</div><div class="kpi-label">Кабинетов</div></div></div>
+          <div class="kpi-card"><div class="kpi-ico incidents">👤</div><div><div class="kpi-value" id="inExecutors">—</div><div class="kpi-label">Исполнителей</div></div></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>Инциденты по подразделениям</h3></div>
+            <canvas id="inDeptChart" height="220"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Нагрузка по исполнителям</h3></div>
+            <canvas id="inExecChart" height="220"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>Типовые проблемы</h3></div>
+          <canvas id="inProblemChart" height="200"></canvas>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Последние добавленные записи</h3>
+            <button class="btn small" data-goto="incidents-all">Все записи →</button>
+          </div>
+          <div class="table-wrap">
+            <table id="inRecentTable">
+              <thead><tr><th>Дата</th><th>Подразделение</th><th>Кабинет</th><th>Проблема</th><th>Исполнитель</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ INCIDENTS UPLOAD ============ -->
+      <section class="view" data-view="incidents-upload">
+        <p class="view-sub">Импорт из .xlsx — первый лист считается журналом инцидентов, второй (если есть) — справочником исполнителей</p>
+
+        <div class="card">
+          <div class="dropzone" id="inDropzone">
+            <div class="dz-ico">📂</div>
+            <div>Перетащите файл сюда или выберите файл</div>
+            <div class="dz-hint">Поддерживается .xlsx, .xls</div>
+            <input type="file" id="inFileInput" accept=".xlsx,.xls" hidden>
+          </div>
+          <div class="expected-cols">
+            <strong>Ожидаемые столбцы:</strong> Дата · Время · Подразделение · Кабинет · Проблема · Решение проблемы · Исполнитель · Время решения
+          </div>
+
+          <div id="inPreviewWrap" class="hidden">
+            <h3 class="preview-title">Предпросмотр</h3>
+            <div class="table-wrap tall">
+              <table id="inPreviewTable">
+                <thead><tr><th>#</th><th>Дата</th><th>Время</th><th>Подразделение</th><th>Кабинет</th><th>Проблема</th><th>Исполнитель</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="actions-row">
+              <button class="btn ghost" id="inCancelUpload">Отмена</button>
+              <button class="btn primary" id="inSaveUpload">💾 Сохранить записи</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ INCIDENTS ADD ============ -->
+      <section class="view" data-view="incidents-add">
+        <p class="view-sub">Ручной ввод инцидента</p>
+        <div class="card form-card">
+          <div class="form-row"><label>Дата *</label><input type="date" id="infDate"></div>
+          <div class="form-row"><label>Время</label><input type="text" id="infTime" placeholder="09:00 или 15:00-17:00"></div>
+          <div class="form-row"><label>Подразделение *</label><input type="text" id="infDept" placeholder="Наименование подразделения / должность"></div>
+          <div class="form-row"><label>Кабинет</label><input type="text" id="infRoom" placeholder="№ кабинета"></div>
+          <div class="form-row"><label>Проблема *</label><input type="text" id="infProblem" placeholder="Краткое описание проблемы"></div>
+          <div class="form-row"><label>Решение проблемы</label><input type="text" id="infSolution" placeholder="Как устранена проблема"></div>
+          <div class="form-row">
+            <label>Исполнитель</label>
+            <input type="text" id="infExecutor" list="inExecutorNames" placeholder="ФИО исполнителя">
+            <datalist id="inExecutorNames"></datalist>
+          </div>
+          <div class="form-row"><label>Время решения</label><input type="text" id="infResTime" placeholder="например, 30 мин"></div>
+          <div class="actions-row">
+            <button class="btn ghost" id="infClear">Очистить</button>
+            <button class="btn primary" id="infSave">💾 Сохранить данные</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ INCIDENTS ALL ============ -->
+      <section class="view" data-view="incidents-all">
+        <p class="view-sub">Поиск, сортировка и фильтрация всех инцидентов</p>
+        <div class="card">
+          <div class="toolbar">
+            <input type="search" id="inSearch" placeholder="Поиск по проблеме, подразделению, исполнителю...">
+            <input type="date" id="inFromDate" title="От">
+            <input type="date" id="inToDate" title="До">
+            <button class="btn ghost" id="inResetFilters">Сбросить</button>
+            <button class="btn ghost" id="inExport">📥 Выгрузить в Excel</button>
+          </div>
+          <div class="table-wrap tall">
+            <table id="inAllTable">
+              <thead>
+                <tr>
+                  <th data-sort="date">Дата ⇅</th>
+                  <th data-sort="time">Время ⇅</th>
+                  <th data-sort="department">Подразделение ⇅</th>
+                  <th data-sort="room">Кабинет ⇅</th>
+                  <th data-sort="problem">Проблема ⇅</th>
+                  <th data-sort="executor">Исполнитель ⇅</th>
+                  <th>Действия</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SETTINGS ============ -->
+      <section class="view" data-view="settings">
+        <p class="view-sub">Подключение к Supabase и персонализация</p>
+
+        <div class="card">
+          <div class="card-head"><h3>🔗 Подключение Supabase</h3></div>
+          <p class="hint">Данные хранятся локально в браузере, пока не подключена база. Подключите Supabase, чтобы записи сохранялись постоянно и были доступны всем сотрудникам.</p>
+          <div class="form-row"><label>Supabase URL</label><input type="text" id="sbUrl" placeholder="https://xxxxxxxx.supabase.co"></div>
+          <div class="form-row">
+            <label>Anon Key</label>
+            <div class="key-row">
+              <input type="password" id="sbKey" placeholder="eyJhbGciOi...">
+              <button class="btn ghost small" id="sbToggleKey">Показать ключ</button>
+            </div>
+          </div>
+          <div class="actions-row">
+            <button class="btn primary" id="sbConnect">Сохранить и переподключить</button>
+            <button class="btn ghost" id="sbDisconnect">Отключить</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>🗄 SQL для Supabase</h3></div>
+          <p class="hint">Выполните в SQL Editor вашего проекта перед первым подключением:</p>
+          <pre id="sqlBlock" class="sql-block"></pre>
+          <button class="btn ghost" id="sqlCopy">📋 Скопировать SQL</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>🎨 Цветовая схема</h3></div>
+          <div class="color-grid">
+            <div class="form-row"><label>Фон страницы</label><input type="color" id="cBg" value="#f3f5f9"></div>
+            <div class="form-row"><label>Фон карточек</label><input type="color" id="cCard" value="#ffffff"></div>
+            <div class="form-row"><label>Сайдбар</label><input type="color" id="cSidebar" value="#101a2e"></div>
+            <div class="form-row"><label>Акцент (услуги)</label><input type="color" id="cAccent" value="#2563eb"></div>
+            <div class="form-row"><label>Акцент (инциденты)</label><input type="color" id="cAccent2" value="#f59e0b"></div>
+            <div class="form-row"><label>Основной текст</label><input type="color" id="cText" value="#1b2436"></div>
+          </div>
+          <div class="actions-row">
+            <button class="btn ghost" id="colorReset">Сбросить</button>
+            <button class="btn primary" id="colorApply">Применить</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="confirm-overlay hidden" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-ico">⚠️</div>
+    <h3>Удалить запись?</h3>
+    <p>Это действие необратимо.</p>
+    <div class="actions-row">
+      <button class="btn ghost" id="confirmCancel">Отмена</button>
+      <button class="btn danger" id="confirmOk">Удалить</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+</body>
+</html>
